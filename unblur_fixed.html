@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Unblur — vague requests, sharp briefs</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f6f5ff;--card:#fff;--tx:#17142b;--mut:#6b6788;--bd:#e3e0f5;--ac:#6d4aff;--ac2:#ff5fa2;--ok:#12805c;--okb:#dcf5ea;--ms:#b3261e;--msb:#fde6e4;--as:#8a5a00;--asb:#fff0cc;--q:#2457c5;--qb:#e1ecff}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f0d1f;--card:#1a1730;--tx:#f1eeff;--mut:#a29fc2;--bd:#2c2850;--ac:#9a82ff;--ac2:#ff7db8;--ok:#5fe0b0;--okb:#123a2e;--ms:#ff9b92;--msb:#401a19;--as:#ffd36b;--asb:#3d300a;--q:#8fb4ff;--qb:#15264d}}
+:root[data-theme="dark"]{--bg:#0f0d1f;--card:#1a1730;--tx:#f1eeff;--mut:#a29fc2;--bd:#2c2850;--ac:#9a82ff;--ac2:#ff7db8;--ok:#5fe0b0;--okb:#123a2e;--ms:#ff9b92;--msb:#401a19;--as:#ffd36b;--asb:#3d300a;--q:#8fb4ff;--qb:#15264d}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:30}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--bg);border-bottom:1px solid var(--bd)}
+.brand{font-size:1.3rem;letter-spacing:-.02em}.g{background:linear-gradient(90deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.ib{width:42px;height:42px;font-size:1.3rem;padding:0;display:grid;place-items:center}
+main{max-width:760px;margin:0 auto;padding:18px 16px 56px}
+#ov{position:fixed;inset:0;background:#0008;opacity:0;pointer-events:none;transition:.25s;z-index:40}
+#ov.o{opacity:1;pointer-events:auto}
+#dr{position:fixed;top:0;bottom:0;left:0;width:290px;max-width:85vw;background:var(--card);z-index:50;transform:translateX(-102%);transition:transform .28s;padding:calc(env(safe-area-inset-top,0px) + 14px) 10px 20px;overflow-y:auto;border-right:1px solid var(--bd)}
+#dr.o{transform:none}
+#dr h3{margin:4px 10px 12px;font-size:1.4rem}
+#dr button{display:flex;width:100%;gap:12px;align-items:center;text-align:left;border:0;background:none;padding:11px 10px;border-radius:10px;font-size:1rem}
+#dr button.on{background:var(--bg);color:var(--ac);font-weight:700}
+#dr .bd{margin-left:auto;font-size:.7rem;background:var(--ac);color:#fff;border-radius:99px;padding:1px 8px}
+.sep{height:1px;background:var(--bd);margin:8px 10px}
+button,.btn{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:8px 13px}
+.p{background:linear-gradient(90deg,var(--ac),var(--ac2));border:0;color:#fff;font-weight:700;padding:12px 20px}
+textarea,input,select{width:100%;font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:10px}
+textarea{min-height:120px;resize:vertical}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;margin-bottom:14px}
+h1{font-size:2.3rem;line-height:1.1;letter-spacing:-.03em;margin:6px 0 10px}h2{font-size:1.1rem;margin:0 0 10px}
+.mut,.note{color:var(--mut)}.note{font-size:.82rem}
+.blur{display:inline-block;animation:f 1.8s ease-out both}@keyframes f{from{filter:blur(9px)}to{filter:blur(0)}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}.chips button{border-radius:99px;font-size:.85rem}.chips .on{border-color:var(--ac);color:var(--ac)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fc{text-align:left;padding:14px;border-radius:14px;display:block;width:100%}.fc b{display:block;margin:4px 0 2px}.fc span{font-size:.8rem;color:var(--mut);font-weight:400}.fc i{font-style:normal;display:block;color:var(--ac);margin-bottom:4px}
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.steps div{flex:1;min-width:120px;font-size:.85rem}.steps b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--ac);color:#fff;margin-right:6px}
+.it{padding:10px 0;border-top:1px solid var(--bd)}.it:first-of-type{border-top:0}
+.tag{display:inline-block;font-size:.66rem;font-weight:700;letter-spacing:.06em;padding:2px 8px;border-radius:99px;margin-right:6px}
+.C,.low{background:var(--okb);color:var(--ok)}.M,.high{background:var(--msb);color:var(--ms)}.A,.med{background:var(--asb);color:var(--as)}.Q{background:var(--qb);color:var(--q)}
+.ev{display:block;color:var(--mut);font-size:.85rem}
+.row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.ringw{display:flex;align-items:center;gap:16px}.ring{width:96px;height:96px;flex:none}.ring circle{fill:none;stroke-width:10}.ring .bg{stroke:var(--bd)}
+.ring .fg{stroke:var(--ac);stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%}.ring text{fill:var(--tx);font:700 22px system-ui;text-anchor:middle;dominant-baseline:central}
+.hl{line-height:1.9;filter:blur(7px);transition:filter 1.2s;word-break:break-word}.hl.s{filter:none}mark{padding:1px 4px;border-radius:5px;color:inherit}mark.C{background:var(--okb)}mark.A{background:var(--asb)}
+pre{white-space:pre-wrap;font:.85rem/1.55 ui-monospace,Menlo,monospace;background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:12px;margin:0 0 10px}
+.bar{height:8px;background:var(--bd);border-radius:9px;overflow:hidden;margin:4px 0 10px}.bar i{display:block;height:100%;background:var(--ac)}
+.big{font-size:2.6rem;font-weight:800;line-height:1}
+.tl{border-left:3px solid var(--bd);margin-left:8px;padding-left:16px}.tl>div{position:relative;margin-bottom:16px}.tl>div::before{content:"";position:absolute;left:-23px;top:6px;width:11px;height:11px;border-radius:50%;background:var(--ac)}
+.empty{text-align:center;padding:30px 10px}
+.ic{vertical-align:-3px;flex:none}.eic{color:var(--mut);margin-bottom:6px}.hide{display:none}label.note{display:block;margin:10px 0 4px}
+.gh{font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:14px 10px 4px}
+.bub{padding:10px 12px;border-radius:14px;margin:8px 0;white-space:pre-wrap;max-width:92%}.bub.user{background:var(--ac);color:#fff;margin-left:auto}.bub.assistant{background:var(--card);border:1px solid var(--bd)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:90vw;font-size:.9rem}.toast.o{opacity:1;transform:translate(-50%,0)}
+@media print{body *{visibility:hidden}#bp,#bp *{visibility:visible}#bp{position:absolute;left:0;top:0;width:100%;border:0;color:#000;background:#fff}}
+@media(min-width:700px){h1{font-size:3rem}.grid{grid-template-columns:repeat(3,1fr)}}
+</style></head><body>
+<header><button class="ib" id="hb" data-act="menu" aria-label="Open menu"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button><b class="brand">Un<span class="g">blur</span></b><button class="ib" data-act="theme" aria-label="Toggle theme"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3v18a9 9 0 0 0 0-18z" fill="currentColor"/></svg></button></header>
+<div id="ov" data-act="menu"></div><nav id="dr"></nav><main id="view"></main>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const P={home:'<path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',file:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h6"/>',alert:'<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.01"/>',trend:'<path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>',map:'<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',book:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/>',spark:'<path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',phone:'<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',cart:'<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.5 12h11L21 7H6"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20a7 7 0 0 1 14 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a7 7 0 0 1 4 6"/>',save:'<path d="M5 3h11l4 4v14H5z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/>',bulb:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/>',msg:'<path d="M21 12a8 8 0 0 1-11.6 7.1L3 20l1-4.6A8 8 0 1 1 21 12z"/>',list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',coin:'<circle cx="12" cy="12" r="9"/><path d="M14.5 9a2.5 2 0 0 0-2.5-1.5c-1.5 0-2.5.8-2.5 2s1 1.7 2.5 2 2.5.8 2.5 2-1 2-2.5 2A2.5 2 0 0 1 9.5 15M12 6v2M12 16v2"/>',tick:'<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',clip:'<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/>',key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/>'};
+const I=(n,z)=>`<svg class="ic" width="${z||20}" height="${z||20}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${P[n]||""}</svg>`;
+const V=[["home","home","Home"],["analyze","search","Analyze"],["brief","file","Brief"],["risks","alert","Risk check"],["estimate","trend","Estimate"],["roadmap","map","Roadmap"],["email","mail","Client email"],["interview","msg","Guided interview"],["prio","list","Prioritizer"],["cost","coin","Cost calculator"],["criteria","tick","Criteria writer"],["calls","clip","Call checklist"],["templates","grid","Templates"],["glossary","book","Plain English"],["chat","spark","Ask AI"],["connect","key","Connect Groq"],["history","clock","History"],["about","info","About"]];
+const GR=[["Workspace",0,7],["Tools",7,14],["AI",14,16],["More",16,18]];
+const CATS=[
+{k:"Platform",w:5,re:/\b(web ?site|web ?app|app|mobile|ios|android|dashboard|portal|store|bot|platform)\b/i,q:"Which platform(s) should it run on: web, iOS, Android, or all?"},
+{k:"Users / audience",w:5,re:/\b(customers?|users?|clients?|team|staff|students?|tutors?|drivers?|providers?|people|admins?)\b/i,q:"Who are the main user groups, and what does each need to do?"},
+{k:"Core features",w:5,re:/\b(order|book|booking|track|pay|chat|search|login|sign ?up|schedule|checkout|upload|notify|report|review)\w*/i,q:"Which 3 features are essential for the first version?"},
+{k:"Payments",w:4,re:/\b(payments?|pay|stripe|paypal|card|checkout|subscription|invoice)\b/i,q:"Which payment methods and checkout flow are needed?"},
+{k:"Budget",w:4,re:/[$€£]\s?\d|\b\d+\s?(k|usd|eur|dollars?)\b|\bbudget\b/i,q:"What is the budget range?"},
+{k:"Timeline",w:4,re:/\b(by|before|within|deadline|launch)\b[^.]*\b(\d+|week|month|day|q[1-4]|january|february|march|april|may|june|july|august|september|october|november|december|next)\b/i,q:"What is the target launch date, and is it fixed?"},
+{k:"Success metric",w:3,re:/\b(goal|kpi|increase|reduce|grow|metric|success|conversion|revenue)\b/i,q:"How will you know it worked? Name one measurable outcome."},
+{k:"Design / brand",w:2,re:/\b(logo|brand|design|style|colou?rs?|theme|look)\b/i,q:"Do you have branding or design references to follow?"},
+{k:"Integrations",w:2,re:/\b(integrat\w*|api|crm|slack|jira|zapier|google|shopify|quickbooks)\b/i,q:"Does it need to connect to any existing tools or systems?"},
+{k:"Location / service area",w:3,re:/\b(local|deliver\w*|pickup|city|region|area|nationwide|worldwide|countr\w+)\b/i,q:"Where will it operate: delivery, pickup, or service area?"}];
+const TPL={
+web:{n:"Business website",e:"globe",s:"I need a website for my bakery where people can order online.",x:[{k:"Pages & content",w:3,re:/\b(pages?|about|contact|gallery|blog|menu)\b/i,q:"Which pages are needed (about, contact, menu, gallery…)?"},{k:"Domain & hosting",w:2,re:/\b(domain|hosting|host)\b/i,q:"Do you already own a domain and hosting?"}]},
+app:{n:"Mobile app",e:"phone",s:"Build me an app like Uber, but for local services.",x:[{k:"App store release",w:3,re:/\b(app store|play store|publish)\b/i,q:"Who will publish to the App Store and Google Play?"},{k:"Push notifications",w:2,re:/\b(push|notifications?)\b/i,q:"Should users get push notifications? For which events?"}]},
+dash:{n:"Dashboard",e:"chart",s:"We want a simple dashboard to track sales for our team by next month.",x:[{k:"Data sources",w:5,re:/\b(data|excel|csv|database|sheet|crm)\b/i,q:"Where does the data live today (Excel, CRM, database)?"},{k:"Access control",w:3,re:/\b(roles?|permissions?|access)\b/i,q:"Who can see what? Any roles or permissions?"}]},
+shop:{n:"Online store",e:"cart",s:"I want an online store to sell handmade candles with card payments and delivery across the country.",x:[{k:"Inventory",w:3,re:/\b(inventory|stock|catalog)\b/i,q:"How many products, and who manages stock?"},{k:"Shipping & tax",w:3,re:/\b(shipping|tax|vat|returns?)\b/i,q:"What are the shipping, tax and returns rules?"}]},
+mkt:{n:"Marketplace",e:"users",s:"We need a marketplace connecting freelance tutors with students, with booking and reviews. Launch within 3 months.",x:[{k:"Provider onboarding",w:4,re:/\b(onboard\w*|verif\w*|profiles?)\b/i,q:"How are providers verified and onboarded?"},{k:"Revenue model",w:4,re:/\b(commission|fees?|take rate)\b/i,q:"How does the platform earn: commission, subscription, fees?"}]}};
+const GL=[["API","A doorway that lets two programs talk to each other."],["MVP","The smallest version that proves the idea works."],["Backend","The hidden server part that stores data and runs the logic."],["Frontend","What users see and tap on the screen."],["UI / UX","UI is how it looks; UX is how it feels to use."],["Scalability","How well it copes when many more people use it."],["CRUD","Create, read, update, delete: the basic actions on any data."],["Authentication","Proving who you are, e.g. login."],["CMS","A tool for editing website content without code."],["Responsive","Adapts to phone, tablet and desktop screens."],["SaaS","Software you rent by subscription instead of buying."],["KPI","A number that shows whether you’re succeeding."],["Wireframe","A rough sketch of a screen’s layout."],["Scope creep","Extra requests that quietly grow the project."],["Hosting","The rented computer where your site lives online."]];
+let S=null,pickT="",cur="home",tone="friendly";
+const FW=/\b(order|book|track|pay|chat|search|login|sign ?up|schedule|checkout|upload|notify|report|review)\w*/gi;
+const feats=()=>S?[...new Set([...S.txt.matchAll(FW)].map(m=>m[0].toLowerCase()))]:[];
+function analyze(txt,tk,ans){ans=ans||{};
+ const cats=CATS.concat(tk&&TPL[tk]?TPL[tk].x:[]),ss=txt.split(/(?<=[.!?\n])\s+/).filter(Boolean);
+ const items=cats.map(c=>{let ev=null;for(const s of ss)if(c.re.test(s)){ev=s.trim();break}const a=ans[c.k]||"";return{k:c.k,w:c.w,q:c.q,ev,ans:a,st:(ev||a)?"C":"M"}});
+ const asm=[],like=txt.match(/\blike\s+([A-Z]\w+)/),vg=txt.match(/\b(simple|easy|modern|quick|nice)\b/i);
+ if(like)asm.push({k:"Reference product",ev:like[0],note:"Assuming features similar to "+like[1]+"; confirm which ones."});
+ if(vg)asm.push({k:"Vague quality",ev:vg[0],note:"Subjective wording, needs a concrete definition."});
+ S={txt,tk,items,asm,ans}}
+const pct=()=>{const t=S.items.reduce((a,i)=>a+i.w,0);return Math.round(S.items.reduce((a,i)=>a+(i.st!=="M"?i.w:0),0)/t*100)};
+const miss=()=>S.items.filter(i=>i.st==="M").sort((a,b)=>b.w-a.w);
+const ring=p=>`<svg class="ring" viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="42"/><circle class="fg" cx="50" cy="50" r="42" stroke-dasharray="264" stroke-dashoffset="${264*(1-p/100)}" style="stroke:${p==100?"var(--ok)":"var(--ac)"}"/><text x="50" y="50">${p}%</text></svg>`;
+const empty=()=>`<div class="card empty"><div class="eic">${I("spark",36)}</div><h2>Nothing to show yet</h2><p class="mut">Paste a request on the home page, or use the Guided interview.</p><div class="row" style="justify-content:center"><button class="p" data-go="home">Go to Home</button><button data-go="interview">Guided interview</button></div></div>`;
+function hl(){const t=S.txt,R=[];
+ S.items.forEach(i=>{if(i.ev&&!i.ans){const a=t.indexOf(i.ev);if(a>=0)R.push([a,a+i.ev.length,"C"])}});
+ S.asm.forEach(a=>{const x=a.ev?t.indexOf(a.ev):-1;if(x>=0)R.push([x,x+a.ev.length,"A"])});
+ R.sort((a,b)=>a[0]-b[0]||(a[2]=="A"?1:-1));let o="",p=0;
+ R.forEach(([a,b,c])=>{if(a<p)return;o+=esc(t.slice(p,a))+`<mark class="${c}">${esc(t.slice(a,b))}</mark>`;p=b});return o+esc(t.slice(p))}
+function risks(){const t=S.txt,R=[],m=miss();
+ const big=t.match(/\blike\s+(Uber|Amazon|Facebook|Airbnb|Netflix|Instagram|TikTok|Google|Tesla|WhatsApp)/i),sim=/\b(simple|easy|quick|basic|just)\b/i.test(t);
+ if(big&&sim)R.push(["high","Contradiction","“Simple” and “like "+big[1]+"” pull in opposite directions.","Ask which 2–3 features of "+big[1]+" matter most."]);
+ else if(big)R.push(["med","Huge reference product","Comparing to "+big[1]+" implies a very large scope.","List the exact features to copy, and the ones to skip."]);
+ if(/\b(tomorrow|this week|asap|urgent|overnight|in \d+ days?)\b/i.test(t))R.push(["high","Tight deadline","The wording suggests very little time.","Agree a smaller first release that fits the date."]);
+ const v=t.match(/\b(modern|nice|clean|user-friendly|fast|scalable|etc|something|everything|awesome)\b/gi);
+ if(v)R.push(["med","Untestable wording","“"+[...new Set(v.map(x=>x.toLowerCase()))].join("”, “")+"” can’t be verified.","Replace each with a measurable target."]);
+ if(m.some(i=>i.k=="Budget")&&m.some(i=>i.k=="Timeline"))R.push(["med","No budget or timeline","Neither money nor time is stated, so scope can’t be bounded.","Ask for a budget range and a target date."]);
+ if(m.length>=5)R.push(["high","High ambiguity",m.length+" of "+S.items.length+" areas are unresolved.","Hold a short discovery call before estimating."]);
+ if(t.trim().split(/\s+/).length<8)R.push(["low","Very short request","There is little detail to extract from.","Ask for an example or reference."]);
+ return R}
+function est(){const t=S.txt,f=feats().length,ok=k=>S.items.some(i=>i.k==k&&i.st=="C");
+ const B=[["Features",Math.min(f,8)*2],["Payments",ok("Payments")?3:0],["Integrations",ok("Integrations")?3:0],["Reference scope",/\blike\s+[A-Z]/.test(t)?4:0],["Platform",/\b(mobile|ios|android|app)\b/i.test(t)?3:1]];
+ let pts=3+B.reduce((a,b)=>a+b[1],0);const tw=S.items.reduce((a,i)=>a+i.w,0),mw=miss().reduce((a,i)=>a+i.w,0);
+ const buf=1+0.5*mw/tw,lo=Math.max(1,Math.round(pts*.5*buf)),hi=Math.round(pts*.9*buf);
+ return{pts,B,lo,hi,buf,size:pts<10?"S":pts<16?"M":pts<24?"L":"XL"}}
+function brief(){const L=["# Project Brief","\n## Original request\n"+S.txt,"\n## Confirmed"];
+ S.items.filter(i=>i.st=="C").forEach(i=>L.push("- "+i.k+": "+(i.ans||"“"+i.ev+"”")));
+ L.push("\n## Assumptions (unverified)");S.asm.length?S.asm.forEach(a=>L.push("- "+a.k+": "+a.note)):L.push("- None flagged");
+ L.push("\n## Open questions");miss().length?miss().forEach(i=>L.push("- [ ] "+i.q)):L.push("- None");
+ if(feats().length){L.push("\n## Draft acceptance criteria");feats().forEach(f=>L.push("- [ ] A user can "+f+" successfully"))}
+ return L.join("\n")}
+function emailTxt(){const m=miss(),f=tone=="formal";if(!m.length)return"No open questions: the brief is ready to review.";
+ return (f?"Dear client,\n\nThank you for your request. To prepare an accurate proposal, we kindly ask you to clarify the following:":"Hi there,\n\nThanks for sending this over! A few quick questions so we get it right:")+"\n\n"+m.map((i,n)=>(n+1)+". "+i.q).join("\n")+"\n\n"+(f?"Kind regards,":"Cheers,")}
+const KEY=()=>{try{return localStorage.getItem("unblur_k")||""}catch(e){return""}};
+const MODEL=()=>{try{return localStorage.getItem("unblur_m")||"llama-3.3-70b-versatile"}catch(e){return"llama-3.3-70b-versatile"}};
+function toast(m){let t=$("#ts");if(!t){t=document.createElement("div");t.id="ts";t.className="toast";document.body.append(t)}t.textContent=m;t.classList.add("o");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("o"),3400)}
+async function copyText(value){try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(String(value));return true}}catch(_){}try{const ta=document.createElement("textarea");ta.value=String(value);ta.setAttribute("readonly","");ta.style.position="fixed";ta.style.opacity="0";document.body.append(ta);ta.select();const ok=document.execCommand("copy");ta.remove();return ok}catch(_){return false}}
+async function groq(msgs,json){const k=KEY();if(!k)throw new Error("Add your Groq API key in Connect Groq first.");let r;
+ try{r=await fetch("https://api.groq.com/openai/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+k},body:JSON.stringify({model:MODEL(),messages:msgs,temperature:.2,...(json?{response_format:{type:"json_object"}}:{})})})}catch(e){throw new Error("Network blocked. Open the downloaded unblur.html file in your browser.")}
+ if(!r.ok){const t=await r.text();throw new Error(r.status==401?"Invalid API key.":r.status==429?"Rate limit reached. Try again shortly.":"Groq error "+r.status+": "+t.slice(0,120))}
+ return(await r.json()).choices[0].message.content}
+async function runAI(t,k,b){b.disabled=true;b.textContent="Analyzing with AI…";
+ try{const sys='You are a project scoping analyst. Analyze the client request. Return ONLY JSON: {"items":[{"area":string,"status":"confirmed"|"missing"|"assumed","evidence":string,"note":string,"priority":1-5}],"summary":string}. evidence must be words copied exactly from the request (empty if none). For missing, note is the best question to ask. For assumed, note is the assumption. Cover 8-12 areas such as platform, users, features, payments, budget, timeline, success metric, design, integrations, location. Never invent facts: if it is not stated, status is missing. priority = impact on scope, cost and timeline.';
+ const o=JSON.parse(await groq([{role:"system",content:sys},{role:"user",content:(k?"Project type: "+TPL[k].n+"\n":"")+"Request: "+t}],true)),items=[],asm=[];
+ (o.items||[]).forEach(i=>{const w=Math.min(5,Math.max(1,+i.priority||3)),area=String(i.area||"Unspecified area"),evidence=String(i.evidence||"").trim(),validEvidence=!!evidence&&t.includes(evidence);if(i.status==="assumed")asm.push({k:area,ev:validEvidence?evidence:"",note:String(i.note||"Unverified assumption")});else if(i.status==="confirmed"&&validEvidence)items.push({k:area,w,q:String(i.note||area),ev:evidence,ans:"",st:"C"});else items.push({k:area,w,q:String(i.note||"Please clarify: "+area),ev:null,ans:"",st:"M"})});
+ if(!items.length)throw new Error("AI returned no areas.");S={txt:t,tk:k,items,asm,ans:{},ai:true,summary:o.summary||""};go("analyze")}
+ catch(e){toast(e.message+" Using offline analysis.");run(t,k)}}
+async function polish(b){b.disabled=true;b.textContent="Polishing…";const o=$("#aib");
+ try{o.textContent=await groq([{role:"system",content:"Rewrite this project brief as a clear, professional Markdown document. Keep unconfirmed items labeled as assumptions or open questions. Do not invent any details."},{role:"user",content:$("#bp").textContent}]);o.classList.remove("hide")}catch(e){toast(e.message)}b.disabled=false;b.textContent="Polish with AI"}
+async function psug(b){const idea=$("#pf").value.trim()||(S?S.txt:"");if(!idea)return toast("Type a product idea in the box first.");b.disabled=true;
+ try{const o=JSON.parse(await groq([{role:"system",content:'Return ONLY JSON {"features":[string]} with 8 concise, distinct feature names for the product described.'},{role:"user",content:idea}],true));(o.features||[]).forEach(f=>PR.push({t:String(f),c:"S"}));$("#pf").value=""}catch(e){toast(e.message)}render()}
+async function crai(b){const f=$("#crf").value.trim();if(!f)return toast("Describe a feature first.");CRF=f;b.disabled=true;
+ try{CR=await groq([{role:"system",content:"Write concise Given/When/Then acceptance criteria (3 to 5 scenarios, include edge cases) for the feature. Plain text only."},{role:"user",content:f}])}catch(e){toast(e.message)}render()}
+async function send(t){t=(t||$("#ci").value).trim();if(!t)return;const c=$("#ctx"),uc=!c||c.checked;CH.push({role:"user",content:t});CH.push({role:"assistant",content:"Thinking…"});render();
+ try{const sys="You are Unblur, a concise expert project-scoping assistant. Help with briefs, clarifying questions, estimates, risks and client communication. Never invent facts about the client; flag assumptions. Keep answers short and practical."+(S&&uc?"\n\nCurrent brief:\n"+brief():"");
+ CH[CH.length-1].content=await groq([{role:"system",content:sys},...CH.slice(0,-1).slice(-12)])}catch(e){CH[CH.length-1].content="Error: "+e.message}render()}
+async function ktest(){const k=$("#gk").value.trim()||KEY(),st=$("#ks");if(!k){st.textContent="Enter a key first.";return}st.textContent="Testing…";
+ try{const r=await fetch("https://api.groq.com/openai/v1/models",{headers:{Authorization:"Bearer "+k}});if(!r.ok){st.textContent=r.status==401?"Invalid API key.":"Error "+r.status;return}
+ const ids=(await r.json()).data.map(m=>m.id).filter(i=>!/whisper|guard|tts|playai|orpheus/i.test(i));$("#gml").innerHTML=ids.map(i=>`<option value="${i}">`).join("");st.textContent="Key works. "+ids.length+" chat models found. Clear the model box to browse them."}catch(e){st.textContent="Network blocked. Open the downloaded unblur.html in your browser."}}
+function calcCost(){if(!$("#c1"))return;const[r,p,w,c]=["c1","c2","c3","c4"].map(i=>Math.max(0,+$("#"+i).value||0));$("#c4v").textContent=c;const b=r*40*p*w,t=b*(1+c/100);$("#cr").textContent=t.toLocaleString(undefined,{maximumFractionDigits:0});$("#cn").textContent="Base "+b.toLocaleString()+" ("+p+" people × "+w+" weeks × 40 h × "+r+"/h) plus "+c+"% contingency. Currency-neutral; assumes full-time work."}
+const chatScroll=()=>{const b=$("#cb");b&&(b.scrollTop=b.scrollHeight)};
+const gwt=f=>`Feature: ${f}\n\nScenario: Success\n  Given a signed-in user\n  When they ${f}\n  Then they see a clear confirmation\n\nScenario: Invalid or missing input\n  Given a signed-in user\n  When they ${f} with incomplete details\n  Then they see a specific error and nothing is saved\n\nScenario: Not signed in\n  Given a visitor who is not signed in\n  When they try to ${f}\n  Then they are asked to sign in first`;
+let IV={t:"",a:{}},PR=[],CR="",CRF="",CH=[];const CK={};
+const MO=[["M","Must","C"],["S","Should","Q"],["C","Could","A"],["W","Won’t","M"]];
+const QP=["What should I ask a client who wants a mobile app?","How do I stop scope creep?","Explain MVP to a non-technical client","Write 5 questions to define a project budget"];
+const CL=[["Before the call",["Read the request twice","Research the client’s business","Prepare your 5 most important questions","Share a short agenda"]],["During the call",["Restate the goal in your own words","Ask who the users are","Confirm budget range and deadline","Ask what “done” looks like","Say every assumption out loud"]],["After the call",["Send a summary within 24 hours","List open questions with owners","Get written approval of scope","Book the next checkpoint"]]];
+const ivq=()=>CATS.concat(TPL[IV.t].x);
+const hist=()=>{try{return JSON.parse(localStorage.getItem("unblur_h")||"[]")}catch(e){return[]}};
+const saveH=a=>{try{localStorage.setItem("unblur_h",JSON.stringify(a));return true}catch(e){return false}};
+const VW={
+home:()=>`<h1>Turn fuzzy ideas into <span class="g blur">sharp briefs</span>.</h1><p class="mut">Paste any vague project request. Unblur shows what’s confirmed, what’s missing, what’s only assumed, and exactly what to ask next.</p>
+<div class="card"><textarea id="in" placeholder="e.g. Build me an app like Uber, but for local services."></textarea>
+<div class="chips">${Object.entries(TPL).map(([k,t])=>`<button data-act="tpl:${k}" class="${pickT==k?"on":""}">${I(t.e,16)} ${t.n}</button>`).join("")}</div>
+${KEY()?`<label class="note" style="display:block;margin-bottom:10px"><input type="checkbox" id="useai" checked style="width:auto"> Analyze with Groq AI</label>`:`<p class="note">Tip: connect a Groq key from the menu for AI-powered analysis.</p>`}<button class="p" data-act="run">Unblur it →</button></div>
+${S?`<div class="card"><h2>Continue where you left off</h2><p class="mut">“${esc(S.txt.slice(0,90))}${S.txt.length>90?"…":""}” — ${pct()}% ready</p><button data-go="analyze">Open analysis</button></div>`:""}
+<h2>Everything in the toolkit</h2><div class="grid">${[["analyze","search","Analyze","Facts, gaps and guesses"],["brief","file","Brief","Editable, exportable"],["risks","alert","Risk check","Spot contradictions"],["estimate","trend","Estimate","Rough size and weeks"],["roadmap","map","Roadmap","Phased plan"],["email","mail","Client email","Questions, ready to send"],["interview","msg","Guided interview","No pasted text needed"],["prio","list","Prioritizer","Must, should, could"],["cost","coin","Cost calculator","Budget in seconds"],["chat","spark","Ask AI","Groq-powered help"]].map(f=>`<button class="fc" data-go="${f[0]}"><i>${I(f[1],24)}</i><b>${f[2]}</b><span>${f[3]}</span></button>`).join("")}</div>
+<div class="card" style="margin-top:14px"><h2>How it works</h2><div class="steps"><div><b>1</b>Capture</div><div><b>2</b>Extract</div><div><b>3</b>Classify</div><div><b>4</b>Clarify</div><div><b>5</b>Finalize</div></div></div>
+<p class="note">Core principle: make uncertainty visible before development begins.</p>`,
+analyze:()=>!S?empty():`<div class="card"><h2>Readiness</h2><div class="ringw">${ring(pct())}<div class="note">${miss().length} area(s) still missing${S.asm.length?", "+S.asm.length+" assumption(s) flagged":""}.${pct()==100?" All key areas covered.":""}${S.summary?"<br><br>"+esc(S.summary):""}</div></div></div>
+<div class="card"><h2>Your request, decoded</h2><div class="hl" id="hl">${hl()}</div><p class="note"><mark class="C">confirmed</mark> <mark class="A">assumed</mark></p></div>
+<div class="card"><h2>Requirement status</h2>${S.items.map(i=>`<div class="it"><span class="tag ${i.st}">${i.st=="C"?"CONFIRMED":"MISSING"}</span><b>${esc(i.k)}</b>${i.ans?`<span class="ev">Answered: ${esc(i.ans)}</span>`:i.ev?`<span class="ev">“${esc(i.ev)}”</span>`:""}</div>`).join("")}${S.asm.map(a=>`<div class="it"><span class="tag A">ASSUMED</span><b>${esc(a.k)}</b><span class="ev">${a.ev?"“"+esc(a.ev)+"” — ":""}${esc(a.note)}</span></div>`).join("")}</div>
+<div class="card"><h2>Questions to ask <span class="note">(most blocking first)</span></h2>${miss().map(i=>`<div class="it"><span class="tag Q">Q</span>${esc(i.q)}<div class="row"><input data-k="${esc(i.k)}" placeholder="Answer (optional)" style="flex:1"><button data-act="ans:${esc(i.k)}">Save</button></div></div>`).join("")||"<p class='mut'>No open questions. Nice and sharp.</p>"}</div>
+<button data-act="savehist">${I("save",16)} Save to history</button>`,
+brief:()=>!S?empty():`<div class="card"><h2>Editable brief</h2><pre id="bp" contenteditable="true">${esc(brief())}</pre><div class="row"><button class="p" data-act="copybrief">Copy brief</button><button data-act="pdf">Export PDF</button><button data-act="review">Mark as reviewed</button>${KEY()?`<button data-act="polish">${I("spark",16)} Polish with AI</button>`:""}</div><pre id="aib" class="hide" style="margin-top:12px"></pre><p class="note" id="rv">Review before marking ready. The client and team remain the source of truth.</p></div>`,
+risks:()=>{if(!S)return empty();const R=risks();return `<h2>Risk check</h2><p class="mut">Red flags that usually cause rework later.</p>${R.length?R.map(r=>`<div class="card"><span class="tag ${r[0]}">${r[0].toUpperCase()}</span><b>${r[1]}</b><p style="margin:6px 0">${r[2]}</p><p class="note">${I("bulb",14)} ${r[3]}</p></div>`).join(""):`<div class="card empty"><div class="eic">${I("tick",36)}</div><p>No red flags detected.</p></div>`}`},
+estimate:()=>{if(!S)return empty();const e=est(),mx=Math.max(...e.B.map(b=>b[1]),1);return `<h2>Rough estimate</h2><div class="card"><div class="ringw"><div class="big g">${e.size}</div><div><b>${e.lo}–${e.hi} weeks</b><div class="note">for one small team, including a +${Math.round((e.buf-1)*100)}% buffer for unresolved questions</div></div></div></div>
+<div class="card"><h2>What drives the size</h2>${e.B.map(b=>`<div>${b[0]} <span class="note">+${b[1]}</span><div class="bar"><i style="width:${b[1]/mx*100}%"></i></div></div>`).join("")}</div><p class="note">A rough guide from the request wording only, not a quote. It shrinks as you answer open questions.</p>`},
+roadmap:()=>{if(!S)return empty();const e=est(),a=(e.lo+e.hi)/2,w=x=>Math.max(1,Math.round(a*x)),f=feats();
+ const P=[["Discovery",.1,"Answer "+miss().length+" open question(s); lock scope and acceptance criteria."],["Design",.2,"Wireframes and visual style for "+(f.length?f.join(", "):"the core flow")+"."],["Build core",.45,"Implement the essential features first."],["Test & refine",.15,"Test with real users and fix edge cases."],["Launch",.1,"Deploy, hand over, and plan the next round."]];
+ return `<h2>Suggested roadmap</h2><div class="tl">${P.map((p,n)=>`<div><b>${n+1}. ${p[0]}</b> <span class="note">~${w(p[1])} wk</span><p class="mut" style="margin:2px 0">${p[2]}</p></div>`).join("")}</div>`},
+email:()=>!S?empty():`<h2>Client email</h2><div class="card"><select data-act="tone"><option value="friendly" ${tone=="friendly"?"selected":""}>Friendly tone</option><option value="formal" ${tone=="formal"?"selected":""}>Formal tone</option></select><pre id="em" style="margin-top:10px" contenteditable="true">${esc(emailTxt())}</pre><button class="p" data-act="copyem">Copy email</button></div>`,
+templates:()=>`<h2>Templates</h2><p class="mut">Start from a common project type. Each adds extra questions for that type.</p><div class="grid">${Object.entries(TPL).map(([k,t])=>`<button class="fc" data-act="usetpl:${k}"><i>${I(t.e,24)}</i><b>${t.n}</b><span>${t.x.map(x=>x.k).join(" · ")}</span></button>`).join("")}</div>`,
+history:()=>{const h=hist();return `<h2>History</h2>${h.length?h.map(x=>`<div class="card"><b>${esc(x.txt.slice(0,70))}${x.txt.length>70?"…":""}</b><div class="note">${x.d} · ${x.p}% ready</div><div class="row"><button data-act="openh:${x.id}">Open</button><button data-act="delh:${x.id}">Delete</button></div></div>`).join(""):`<div class="card empty"><div class="eic">${I("clock",36)}</div><p class="mut">Nothing saved yet. Use “Save to history” on the Analyze page.</p></div>`}`},
+glossary:()=>`<h2>Plain English</h2><p class="mut">Tech jargon, translated.</p><input id="gs" placeholder="Search a term…"><div id="gl" style="margin-top:12px">${GL.map(g=>`<div class="card"><b>${g[0]}</b><p class="mut" style="margin:2px 0 0">${g[1]}</p></div>`).join("")}</div>`,
+interview:()=>!IV.t?`<h2>Guided interview</h2><p class="mut">No pasted text needed. Pick a project type and answer what you know; blanks are flagged as missing.</p><div class="grid">${Object.entries(TPL).map(([k,t])=>`<button class="fc" data-act="ivt:${k}"><i>${I(t.e,24)}</i><b>${t.n}</b></button>`).join("")}</div>`:`<h2>${TPL[IV.t].n} interview</h2>${ivq().map((c,n)=>`<div class="card"><b>${c.k}</b><p class="note" style="margin:2px 0 8px">${c.q}</p><input data-iv="${n}" value="${esc(IV.a[n]||"")}" placeholder="Your answer (optional)"></div>`).join("")}<div class="row"><button class="p" data-act="ivgo">Build my brief</button><button data-act="ivreset">Change type</button></div>`,
+prio:()=>`<h2>Feature prioritizer</h2><p class="mut">List features, then tap a label to cycle Must, Should, Could, Won’t.</p><div class="card"><div class="row" style="margin:0"><input id="pf" placeholder="Add a feature…" style="flex:1"><button data-act="padd">Add</button></div>${KEY()?`<div class="row"><button data-act="psug">${I("spark",16)} Suggest features with AI</button></div>`:""}</div>${PR.length?`<div class="card">${PR.map((p,n)=>{const m=MO.find(x=>x[0]==p.c);return `<div class="it"><button class="tag ${m[2]}" data-act="cyc:${n}" style="border:0;cursor:pointer">${m[1].toUpperCase()}</button>${esc(p.t)}<button data-act="rm:${n}" aria-label="Remove" style="border:0;background:none;float:right;padding:0 6px">×</button></div>`}).join("")}</div><div class="row"><button data-act="pcopy">Copy list</button></div><p class="note">${MO.map(m=>m[1]+": "+PR.filter(p=>p.c==m[0]).length).join(" · ")}. Aim for no more than 60% Must.</p>`:""}`,
+cost:()=>{const w=S?Math.round((est().lo+est().hi)/2):8;return `<h2>Cost calculator</h2><div class="card"><label class="note">Hourly rate</label><input class="cf" id="c1" type="number" min="0" step="0.01" value="40"><label class="note">People on the team</label><input class="cf" id="c2" type="number" min="1" step="1" value="2"><label class="note">Weeks</label><input class="cf" id="c3" type="number" min="1" step="1" value="${w}"><label class="note">Contingency for unknowns: <b id="c4v">20</b>%</label><input class="cf" id="c4" type="range" min="0" max="60" value="20"></div><div class="card"><div class="mut">Estimated total</div><div class="big g" id="cr"></div><p class="note" id="cn"></p></div>`},
+criteria:()=>`<h2>Acceptance criteria writer</h2><p class="mut">Describe one feature, get testable criteria.</p><div class="card"><input id="crf" placeholder="e.g. pay by card" value="${esc(CRF)}"><div class="row"><button class="p" data-act="crgo">Generate</button>${KEY()?`<button data-act="crai">${I("spark",16)} With AI</button>`:""}</div></div>${CR?`<div class="card"><pre id="crp" contenteditable="true">${esc(CR)}</pre><button data-act="crcopy">Copy</button></div>`:""}`,
+calls:()=>{const tot=CL.reduce((a,g)=>a+g[1].length,0),d=Object.values(CK).filter(Boolean).length;return `<h2>Discovery call checklist</h2><div class="bar"><i style="width:${d/tot*100}%"></i></div><p class="note">${d} of ${tot} done</p>${CL.map((g,gi)=>`<div class="card"><h2>${g[0]}</h2>${g[1].map((t,i)=>`<label class="it" style="display:flex;gap:10px;align-items:center"><input type="checkbox" style="width:20px;flex:none" data-act="ck:${gi}-${i}" ${CK[gi+"-"+i]?"checked":""}>${t}</label>`).join("")}</div>`).join("")}`},
+chat:()=>!KEY()?`<div class="card empty"><div class="eic">${I("key",36)}</div><h2>Connect Groq to chat</h2><p class="mut">Add your API key to use the scoping assistant.</p><button class="p" data-go="connect">Connect Groq</button></div>`:`<h2>Ask AI</h2><p class="mut">A scoping assistant for briefs, questions, estimates and client messages.</p>${CH.length?"":`<div class="chips">${QP.map((q,i)=>`<button data-act="qp:${i}">${q}</button>`).join("")}</div>`}<div id="cb" style="max-height:48vh;overflow-y:auto">${CH.map(m=>`<div class="bub ${m.role}">${esc(m.content)}</div>`).join("")}</div>${S?`<label class="note" style="display:block;margin-top:8px"><input type="checkbox" id="ctx" checked style="width:auto"> Include my current brief as context</label>`:""}<div class="row"><input id="ci" placeholder="Ask anything about scoping…" style="flex:1"><button class="p" data-act="send">Send</button></div>`,
+connect:()=>`<h2>Connect Groq</h2><div class="card"><p>${KEY()?`<span class="tag C">CONNECTED</span>Key saved on this device.`:`<span class="tag M">NOT CONNECTED</span>Paste your Groq API key to enable AI features.`}</p><label class="note">API key</label><input id="gk" type="password" placeholder="gsk_…" autocomplete="off"><label class="note">Model</label><input id="gm" list="gml" value="${esc(MODEL())}"><datalist id="gml"></datalist><div class="row"><button class="p" data-act="ksave">Save</button><button data-act="ktest">Test and load models</button><button data-act="kdel">Remove key</button></div><p class="note" id="ks"></p></div><div class="card"><h2>What AI unlocks</h2><p class="mut">Smarter request analysis with exact evidence, AI-polished briefs, feature suggestions, acceptance criteria, and the Ask AI assistant.</p><p class="note">Get a key at console.groq.com/keys. It is stored only in this browser and sent only to Groq; use a key you can revoke. AI calls need the downloaded unblur.html opened in your browser, since hosted previews can block outside requests.</p></div>`,
+about:()=>`<h2>About Unblur</h2><div class="card"><p>Unblur turns unstructured project requests into a transparent brief without inventing details or treating guesses as facts.</p><p class="mut">AI assists discovery; the client and project team remain the source of truth.</p><p class="note">Detection is rule-based and runs in your browser. If you connect Groq, request text is sent to Groq only when you use an AI feature. Saved history and your key stay on this device.</p></div><div class="row"><button data-act="theme">Toggle theme</button><button data-act="clear">Clear saved data</button></div>`};
+function menu(on){$("#dr").classList.toggle("o",on);$("#ov").classList.toggle("o",on)}
+const bd=k=>{const n=k=="analyze"&&S?pct()+"%":k=="risks"&&S&&risks().length?risks().length:k=="history"&&hist().length?hist().length:k=="connect"&&KEY()?"on":"";return n?`<span class="bd">${n}</span>`:""};
+function nav(){$("#dr").innerHTML=`<h3>Un<span class="g">blur</span></h3>`+GR.map(g=>`<div class="gh">${g[0]}</div>`+V.slice(g[1],g[2]).map(v=>`<button data-go="${v[0]}" class="${cur==v[0]?"on":""}">${I(v[1],19)}${v[2]}${bd(v[0])}</button>`).join("")).join("")}
+function render(){const v=V.some(x=>x[0]==cur)?cur:"home";cur=v;$("#view").innerHTML=VW[v]();nav();menu(false);if(v=="cost")calcCost();if(v=="chat")chatScroll();if(v=="analyze"&&S)setTimeout(()=>{const h=$("#hl");h&&h.classList.add("s")},60)}
+function route(){cur=(location.hash||"#home").slice(1);render();scrollTo(0,0)}
+function go(v){if(location.hash=="#"+v)route();else location.hash=v}
+function run(t,k){analyze(t,k,{});go("analyze")}
+document.addEventListener("click",e=>{
+ const g=e.target.closest("[data-go]");if(g)return go(g.dataset.go);
+ const b=e.target.closest("[data-act]");if(!b)return;const[a,...r]=b.dataset.act.split(":"),x=r.join(":");
+ if(a=="menu")menu(!$("#dr").classList.contains("o"));
+ else if(a=="theme"){const r=document.documentElement,d=matchMedia("(prefers-color-scheme: dark)").matches;r.dataset.theme=(r.dataset.theme||(d?"dark":"light"))=="dark"?"light":"dark"}
+ else if(a=="tpl"){pickT=pickT==x?"":x;if(pickT)$("#in").value=TPL[x].s;const v=$("#in").value;render();$("#in").value=v}
+ else if(a=="run"){const t=$("#in").value.trim();if(!t)return $("#in").focus();const u=$("#useai");if(u&&u.checked)runAI(t,pickT,b);else run(t,pickT)}
+ else if(a=="usetpl"){pickT=x;run(TPL[x].s,x)}
+ else if(a=="ans"){const n=[...document.querySelectorAll("input[data-k]")].find(n=>n.dataset.k==x),v=n?n.value.trim():"",it=S.items.find(i=>i.k==x);if(v&&it){it.ans=v;it.st="C";S.ans[x]=v;render()}}
+ else if(a=="copybrief"||a=="copyem"){const el=$(a=="copybrief"?"#bp":"#em");copyText(el?el.textContent:"").then(ok=>{b.textContent=ok?"Copied ✓":"Select & copy manually";setTimeout(()=>{b.textContent=a=="copybrief"?"Copy brief":"Copy email"},1800)})}
+ else if(a=="pdf"){try{window.print()}catch(_){alert("Printing is blocked here. Copy the brief instead.")}}
+ else if(a=="review"){const m=miss().length;$("#rv").textContent=m?"Reviewed, but "+m+" gap(s) remain. Not ready for development yet.":"Reviewed and ready. All key areas are covered."}
+ else if(a=="savehist"){const h=hist();h.unshift({id:Date.now(),d:new Date().toLocaleDateString(),txt:S.txt,tk:S.tk,ans:S.ans,p:pct(),s:S});b.textContent=saveH(h.slice(0,30))?"Saved ✓":"Storage unavailable";nav()}
+ else if(a=="openh"){const h=hist().find(i=>i.id==x);if(h){if(h.s)S=h.s;else analyze(h.txt,h.tk,h.ans);go("analyze")}}
+ else if(a=="delh"){saveH(hist().filter(i=>i.id!=x));render()}
+ else if(a=="ivt"){IV={t:x,a:{}};render()}
+ else if(a=="ivreset"){IV={t:"",a:{}};render()}
+ else if(a=="ivgo"){const q=ivq(),an={},pt=["Project type: "+TPL[IV.t].n+"."];q.forEach((c,n)=>{const v=(IV.a[n]||"").trim();if(v){an[c.k]=v;pt.push(c.k+": "+v+".")}});if(!Object.keys(an).length)return toast("Answer at least one question first.");analyze(pt.join(" "),IV.t,an);go("analyze")}
+ else if(a=="padd"){const v=$("#pf").value.trim();if(v){PR.push({t:v,c:"S"});render();$("#pf").focus()}}
+ else if(a=="cyc"){const o=["M","S","C","W"];PR[x].c=o[(o.indexOf(PR[x].c)+1)%4];render()}
+ else if(a=="rm"){PR.splice(x,1);render()}
+ else if(a=="psug")psug(b)
+ else if(a=="pcopy"){copyText(MO.map(m=>m[1]+":\n"+PR.filter(p=>p.c==m[0]).map(p=>"- "+p.t).join("\n")).join("\n\n")).then(ok=>toast(ok?"Copied":"Copy failed; select the text manually"))}
+ else if(a=="crgo"){const f=$("#crf").value.trim();if(f){CRF=f;CR=gwt(f);render()}}
+ else if(a=="crai")crai(b)
+ else if(a=="crcopy"){copyText($("#crp").textContent).then(ok=>toast(ok?"Copied":"Copy failed; select the text manually"))}
+ else if(a=="ck"){CK[x]=!CK[x];render()}
+ else if(a=="qp")send(QP[x])
+ else if(a=="send")send()
+ else if(a=="polish")polish(b)
+ else if(a=="ksave"){const k=$("#gk").value.trim(),m=$("#gm").value.trim();try{if(k)localStorage.setItem("unblur_k",k);if(m)localStorage.setItem("unblur_m",m)}catch(_){return toast("Storage unavailable")}toast("Saved");render()}
+ else if(a=="kdel"){try{localStorage.removeItem("unblur_k")}catch(_){}render()}
+ else if(a=="ktest")ktest()
+ else if(a=="clear"){try{localStorage.removeItem("unblur_h");localStorage.removeItem("unblur_k");localStorage.removeItem("unblur_m")}catch(_){}S=null;CH=[];PR=[];CR="";CRF="";Object.keys(CK).forEach(k=>delete CK[k]);toast("Saved data cleared");render()}});
+document.addEventListener("change",e=>{if(e.target.dataset.act=="tone"){tone=e.target.value;$("#em").textContent=emailTxt()}});
+document.addEventListener("input",e=>{if(e.target.id=="gs"){const q=e.target.value.toLowerCase();$("#gl").innerHTML=GL.filter(g=>(g[0]+g[1]).toLowerCase().includes(q)).map(g=>`<div class="card"><b>${g[0]}</b><p class="mut" style="margin:2px 0 0">${g[1]}</p></div>`).join("")||"<p class='mut'>No match.</p>"}});
+document.addEventListener("keydown",e=>{if(e.key=="Escape")menu(false)});
+document.addEventListener("input",e=>{const t=e.target;if(t.dataset.iv!==undefined)IV.a[t.dataset.iv]=t.value;if(t.classList.contains("cf"))calcCost();if(t.id=="crf")CRF=t.value});
+document.addEventListener("keydown",e=>{if(e.key!="Enter")return;if(e.target.id=="ci")send();else if(e.target.id=="pf")document.querySelector('[data-act="padd"]').click()});
+addEventListener("hashchange",route);route();
+</script></body></html>
